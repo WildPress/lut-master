@@ -13,8 +13,8 @@ android {
         applicationId = "app.lutapply"
         minSdk = 26
         targetSdk = 35
-        versionCode = 46
-        versionName = "0.30.7"
+        versionCode = 47
+        versionName = "0.30.8"
     }
 
     // Debug builds use the project's own key when it's present (git-ignored), so builds from Docker
