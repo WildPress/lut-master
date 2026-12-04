@@ -12,10 +12,9 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/surface_container"
+        android:background="?android:colorBackground"
         app:menu="@menu/overflow"
-        app:title="@string/app_name"
-        app:titleTextColor="?colorOnSurface">
+        app:title="@string/app_name">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -33,19 +32,21 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="14dp"
             android:text="@string/export"
+            android:textAppearance="@style/TextAppearance.LutMaster.Label"
             android:textColor="@color/export_button_fg"
             android:visibility="gone"
             app:backgroundTint="@color/export_button_bg"
             app:icon="@android:drawable/ic_menu_save"
             app:iconGravity="textStart"
-            app:iconTint="@color/export_button_fg" />
+            app:iconTint="@color/export_button_fg"
+            app:shapeAppearance="@style/Shape.LutMaster.Square" />
 
         <!-- Opening a video, spelled out: an icon alone wasn't clear enough. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/openVideo"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:insetTop="0dp"
@@ -53,10 +54,21 @@
             android:minWidth="0dp"
             android:paddingHorizontal="14dp"
             android:text="@string/open_short"
+            android:textAppearance="@style/TextAppearance.LutMaster.Label"
+            android:textColor="@color/grey_text"
             app:icon="@drawable/ic_folder_open"
-            app:iconGravity="textStart" />
+            app:iconGravity="textStart"
+            app:iconSize="16dp"
+            app:iconTint="@color/grey_text"
+            app:shapeAppearance="@style/Shape.LutMaster.Square"
+            app:strokeColor="#FF3A3A3A" />
         </LinearLayout>
     </com.google.android.material.appbar.MaterialToolbar>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/hairline" />
 
     <app.lutapply.HoldToCompareLayout
         android:id="@+id/playerHolder"
@@ -93,9 +105,9 @@
             android:paddingHorizontal="12dp"
             android:paddingVertical="4dp"
             android:text="@string/original_badge"
+            android:textAppearance="@style/TextAppearance.LutMaster.Label"
             android:textColor="#FFFFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold"
+            android:textSize="11sp"
             android:visibility="gone" />
 
         <TextView
@@ -108,8 +120,9 @@
             android:paddingHorizontal="10dp"
             android:paddingVertical="3dp"
             android:text="@string/reference_badge"
+            android:textAppearance="@style/TextAppearance.LutMaster.Label"
             android:textColor="#FFFFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:visibility="gone" />
 
         <!-- Status and export progress sit over the video so they never change its size. -->
@@ -161,8 +174,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/camera_label"
-                android:textColor="?colorOnSurfaceVariant"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.LutMaster.Label"
+                android:textColor="@color/on_surface_dim"
+                android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/profileButton"
@@ -208,9 +222,8 @@
                 android:valueFrom="0"
                 android:valueTo="100"
                 app:labelBehavior="floating"
-                app:thumbHeight="24dp"
-                app:tickVisible="false"
-                app:trackHeight="6dp" />
+                app:thumbHeight="16dp"
+                app:trackHeight="3dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/addLayer"

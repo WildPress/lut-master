@@ -215,7 +215,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Hold the Cat Daddy splash long enough to read on a fresh start. Not on recreate(), which
+        // Hold the splash long enough to read on a fresh start. Not on recreate(), which
         // the menu toggles use, or the screen would freeze for a moment each time.
         val splash = installSplashScreen()
         if (savedInstanceState == null) {

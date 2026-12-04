@@ -5,7 +5,7 @@ import org.junit.Test
 import java.io.File
 
 // The splash shows the version as drawn text, so it has to be regenerated on every release:
-// python3 ../cat-daddy-brand/make_brand.py <version>, then copy android/lut-master/splash_branding.xml.
+// python3 tools/brand/make_brand.py <version> (from the repo root).
 class SplashVersionTest {
     @Test
     fun splashShowsTheCurrentVersion() {

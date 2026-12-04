@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Light grey when there's something to export, dark grey until then. -->
+<!-- White when there's something to export, dark grey until then. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="#FF333333" android:state_enabled="false" />
+    <item android:color="#FF2A2A2A" android:state_enabled="false" />
     <item android:color="@color/grey_selected" />
 </selector>

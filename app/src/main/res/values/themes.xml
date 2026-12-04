@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Neutral grading-suite theme: every colour is a pure grey so nothing on screen tints how the
-         picture is seen. Selection shows as a lighter grey, never a hue. -->
+    <!-- Neutral, camera-screen theme: pure greys, near-square corners, small uppercase labels.
+         Every colour is a grey so nothing on screen tints how the picture is seen; selection shows
+         as white, never a hue. -->
     <style name="Theme.LutMaster" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/grey_selected</item>
         <item name="colorOnPrimary">@color/grey_bg</item>
@@ -21,11 +22,11 @@
         <item name="colorSurface">@color/grey_bg</item>
         <item name="colorOnSurface">@color/grey_text</item>
         <item name="colorSurfaceVariant">@color/grey_raised</item>
-        <item name="colorOnSurfaceVariant">#FFB0B0B0</item>
-        <item name="colorOutline">#FF6E6E6E</item>
-        <item name="colorOutlineVariant">#FF444444</item>
-        <item name="colorSurfaceContainerLowest">#FF141414</item>
-        <item name="colorSurfaceContainerLow">#FF202020</item>
+        <item name="colorOnSurfaceVariant">#FFA0A0A0</item>
+        <item name="colorOutline">#FF5A5A5A</item>
+        <item name="colorOutlineVariant">@color/hairline</item>
+        <item name="colorSurfaceContainerLowest">#FF0A0A0A</item>
+        <item name="colorSurfaceContainerLow">#FF131313</item>
         <item name="colorSurfaceContainer">@color/surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/surface_container_highest</item>
@@ -35,12 +36,79 @@
         <item name="android:colorBackground">@color/grey_bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <!-- Near-square corners everywhere: buttons, chips, cards, menus, dialogs. -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/Shape.LutMaster.Square</item>
+        <item name="shapeAppearanceCornerSmall">@style/Shape.LutMaster.Square</item>
+        <item name="shapeAppearanceCornerMedium">@style/Shape.LutMaster.Square</item>
+        <item name="shapeAppearanceCornerLarge">@style/Shape.LutMaster.Square</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Shape.LutMaster.Square</item>
+        <item name="shapeAppearanceSmallComponent">@style/Shape.LutMaster.Square</item>
+        <item name="shapeAppearanceMediumComponent">@style/Shape.LutMaster.Square</item>
+        <item name="shapeAppearanceLargeComponent">@style/Shape.LutMaster.Square</item>
+        <item name="chipStyle">@style/Widget.LutMaster.Chip</item>
+        <item name="sliderStyle">@style/Widget.LutMaster.Slider</item>
+        <item name="materialButtonStyle">@style/Widget.LutMaster.Button</item>
+        <item name="toolbarStyle">@style/Widget.LutMaster.Toolbar</item>
     </style>
 
-    <!-- Splash screen: the app's cat on ink. Android 12+ adds the name and "by Cat Daddy"
-         underneath (values-v31). The brand colours stay here, outside the grading screen. -->
+    <style name="Shape.LutMaster.Square" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">3dp</item>
+    </style>
+
+    <!-- Small uppercase labels with open tracking, like a camera's on-screen display. -->
+    <style name="TextAppearance.LutMaster.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.LutMaster.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.22</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Widget.LutMaster.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.LutMaster.Title</item>
+        <item name="titleTextColor">@color/grey_text</item>
+    </style>
+
+    <style name="Widget.LutMaster.Button" parent="Widget.Material3.Button">
+        <item name="android:textAppearance">@style/TextAppearance.LutMaster.Label</item>
+    </style>
+
+    <!-- Category tabs: plain uppercase text, the selected one white on a raised grey. -->
+    <style name="Widget.LutMaster.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">30dp</item>
+        <item name="chipCornerRadius">3dp</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.LutMaster.Label</item>
+        <item name="android:textSize">11sp</item>
+        <item name="chipStartPadding">6dp</item>
+        <item name="chipEndPadding">6dp</item>
+        <item name="rippleColor">#22FFFFFF</item>
+    </style>
+
+    <!-- A thin white track and a small thumb, like a camera control. -->
+    <style name="Widget.LutMaster.Slider" parent="Widget.Material3.Slider">
+        <item name="trackColorActive">#FFE8E8E8</item>
+        <item name="trackColorInactive">#FF3A3A3A</item>
+        <item name="thumbColor">#FFFFFFFF</item>
+        <item name="haloColor">#22FFFFFF</item>
+        <item name="tickVisible">false</item>
+    </style>
+
+    <!-- Splash screen: the cube on near-black, and "WILDPRESS" with the version underneath on
+         Android 12+ (values-v31). -->
     <style name="Theme.LutMaster.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/cd_ink</item>
+        <item name="windowSplashScreenBackground">@color/grey_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
         <item name="postSplashScreenTheme">@style/Theme.LutMaster</item>
     </style>
