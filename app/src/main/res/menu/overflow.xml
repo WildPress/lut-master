@@ -36,4 +36,8 @@
         android:id="@+id/menu_show_diag"
         android:checkable="true"
         android:title="@string/show_diag_items" />
+    <item
+        android:id="@+id/menu_privacy"
+        android:title="@string/privacy_options"
+        android:visible="false" />
 </menu>

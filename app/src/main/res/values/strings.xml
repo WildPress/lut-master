@@ -25,6 +25,7 @@
     <string name="export_saved">Saved to Movies/LUT</string>
     <string name="export_failed">Export failed. Try again.</string>
     <string name="export_save_failed">Couldn\'t save the export.</string>
+    <string name="privacy_options">Privacy and ad choices</string>
     <string name="batch_export_menu">Batch export…</string>
     <string name="batch_pick_look">Pick a look first. Batch export grades every clip you choose with it.</string>
     <string name="batch_exporting">Exporting %1$d of %2$d…</string>

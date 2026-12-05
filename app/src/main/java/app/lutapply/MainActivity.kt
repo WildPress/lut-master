@@ -57,6 +57,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
@@ -355,8 +358,7 @@ class MainActivity : AppCompatActivity() {
         exportButton.setOnClickListener { startExport() }
         exportButton.setOnLongClickListener { launchBatch(); true }
         if (inputs.size == 1 && looks.size == 1) setStatus("No bundled LUTs found. Use the menu to load one.")
-        MobileAds.initialize(this)
-        findViewById<AdView>(R.id.adView).loadAd(AdRequest.Builder().build())
+        setupAds()
 
         tips.show("looks", looksList, R.string.tip_looks, Tips.Place.INSIDE_TOP)
         // Not on recreate(): the intent is still the original share and would reopen that clip.
@@ -477,6 +479,46 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    // ---- Ads ---------------------------------------------------------------------------------
+
+    private lateinit var consentInformation: ConsentInformation
+    private var adsStarted = false
+
+    // Google's consent message (UMP) runs first. In the UK, EEA and Switzerland it asks before any
+    // ad is requested; elsewhere it returns straight away. Ads load once consent allows them.
+    private fun setupAds() {
+        consentInformation = UserMessagingPlatform.getConsentInformation(this)
+        consentInformation.requestConsentInfoUpdate(
+            this,
+            ConsentRequestParameters.Builder().build(),
+            {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) { error ->
+                    if (error != null) Log.w(TAG, "Consent form: ${error.errorCode} ${error.message}")
+                    updatePrivacyMenu()
+                    if (consentInformation.canRequestAds()) startAds()
+                }
+            },
+            { error -> Log.w(TAG, "Consent info update: ${error.errorCode} ${error.message}") },
+        )
+        // Consent given in an earlier session lets ads start without waiting for the update.
+        if (consentInformation.canRequestAds()) startAds()
+        updatePrivacyMenu()
+    }
+
+    private fun startAds() {
+        if (adsStarted || isFinishing || isDestroyed) return
+        adsStarted = true
+        MobileAds.initialize(this) {}
+        findViewById<AdView>(R.id.adView).loadAd(AdRequest.Builder().build())
+    }
+
+    // Where the consent message is required, the menu offers a way to change the choice later.
+    private fun updatePrivacyMenu() {
+        val required = consentInformation.privacyOptionsRequirementStatus ==
+            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+        findViewById<MaterialToolbar>(R.id.toolbar).menu.findItem(R.id.menu_privacy)?.isVisible = required
+    }
+
     private fun setupToolbar() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         toolbar.setOnMenuItemClickListener { item ->
@@ -492,6 +534,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.menu_load_look -> { pickLut.launch(arrayOf("*/*")); true }
                 R.id.menu_batch -> { launchBatch(); true }
+                R.id.menu_privacy -> {
+                    UserMessagingPlatform.showPrivacyOptionsForm(this) { error ->
+                        if (error != null) Log.w(TAG, "Privacy options: ${error.message}")
+                    }
+                    true
+                }
                 R.id.menu_categories -> { showCategoryPicker(); true }
                 R.id.menu_carousel -> {
                     carouselLayout = !carouselLayout

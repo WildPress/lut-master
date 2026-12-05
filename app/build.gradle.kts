@@ -10,11 +10,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.lutapply"
+        // The Play Store listing ID. The Kotlin package (namespace) stays app.lutapply; it is internal only.
+        applicationId = "co.wildpress.lutmaster"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 51
-        versionName = "0.32.0"
+        targetSdk = 36
+        versionCode = 52
+        versionName = "0.33.0"
     }
 
     // Debug builds use the project's own key when it's present (git-ignored), so builds from Docker
@@ -65,5 +66,6 @@ dependencies {
     implementation("androidx.media3:media3-common:$media3")
     implementation("androidx.media3:media3-extractor:$media3")
     implementation("com.google.android.gms:play-services-ads:24.4.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     testImplementation("junit:junit:4.13.2")
 }

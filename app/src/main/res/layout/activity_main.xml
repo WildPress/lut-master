@@ -284,6 +284,12 @@
         android:textSize="11sp"
         android:visibility="gone" />
 
+    <!-- A hairline keeps the banner visibly apart from the looks grid above it. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/hairline" />
+
     <com.google.android.gms.ads.AdView
         android:id="@+id/adView"
         android:layout_width="match_parent"
