@@ -284,11 +284,10 @@
         android:textSize="11sp"
         android:visibility="gone" />
 
-    <!-- TODO: Replace test ad unit ID with real one from the AdMob console before release -->
     <com.google.android.gms.ads.AdView
         android:id="@+id/adView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:adSize="BANNER"
-        app:adUnitId="ca-app-pub-3940256099942544/6300978111" />
+        app:adUnitId="ca-app-pub-2836979144658640/7801185423" />
 </LinearLayout>
