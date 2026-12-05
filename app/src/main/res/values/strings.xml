@@ -25,6 +25,15 @@
     <string name="export_saved">Saved to Movies/LUT</string>
     <string name="export_failed">Export failed. Try again.</string>
     <string name="export_save_failed">Couldn\'t save the export.</string>
+    <string name="batch_export_menu">Batch export…</string>
+    <string name="batch_pick_look">Pick a look first. Batch export grades every clip you choose with it.</string>
+    <string name="batch_exporting">Exporting %1$d of %2$d…</string>
+    <string name="batch_some_failed">%1$d of %2$d clips failed to export.</string>
+    <string name="batch_unchanged">%1$d clips came out without the look. Try those again.</string>
+    <plurals name="batch_saved">
+        <item quantity="one">Saved %d clip to Movies/LUT</item>
+        <item quantity="other">Saved %d clips to Movies/LUT</item>
+    </plurals>
     <string name="export_unchanged">The export came out without the look. Try exporting again.</string>
     <string name="original_badge">ORIGINAL</string>
     <string name="placeholder">Tap Open video to start</string>
@@ -33,7 +42,7 @@
     <string name="no_favourites">Tap the star on a look to add it here</string>
     <string name="detected_suffix">(detected)</string>
     <string name="not_detected">Couldn\'t detect the camera profile, so it\'s using %1$s.</string>
-    <string name="help_text">Log footage looks flat and grey on purpose. The camera keeps as much detail as it can in the shadows and highlights, and leaves contrast and colour for later.\n\nRec.709 is the standard for normal HD video. It\'s what phones, TVs and YouTube expect, so log footage needs converting to it before it looks right.\n\nLUT Master does this in two steps.\n\n1. Camera profile. This converts the footage from your camera\'s log format to Rec.709. It has to match how the clip was shot, such as Samsung Log or Sony S-Log3. The app tries to detect it from the file.\n\n2. Look. This is the creative grade on top, like a film style or a cinematic teal and orange.\n\nIf a clip already looks normal, it isn\'t log. Set the camera profile to Rec709 Passthrough.\n\nPress and hold the video to see the original clip. Export saves a graded copy to Movies/LUT and leaves the original alone.</string>
+    <string name="help_text">Log footage looks flat and grey on purpose. The camera keeps as much detail as it can in the shadows and highlights, and leaves contrast and colour for later.\n\nRec.709 is the standard for normal HD video. It\'s what phones, TVs and YouTube expect, so log footage needs converting to it before it looks right.\n\nLUT Master does this in two steps.\n\n1. Camera profile. This converts the footage from your camera\'s log format to Rec.709. It has to match how the clip was shot, such as Samsung Log or Sony S-Log3. The app tries to detect it from the file.\n\n2. Look. This is the creative grade on top, like a film style or a cinematic teal and orange.\n\nIf a clip already looks normal, it isn\'t log. Set the camera profile to Rec709 Passthrough.\n\nPress and hold the video to see the original clip. Export saves a graded copy to Movies/LUT and leaves the original alone. To grade several clips with the same look, hold Export or use Batch export in the menu.</string>
     <string name="strength_label">Strength</string>
     <string name="add_layer">Layer</string>
     <string name="remove_layer">Remove layer</string>

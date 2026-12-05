@@ -146,6 +146,8 @@ class MainActivity : AppCompatActivity() {
     private var referenceMode = false
     private lateinit var referenceBadge: View
     private var transformer: Transformer? = null
+    // True from the start of an export (or batch) until its last file is saved.
+    private var exporting = false
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
     private val thumbIo = Executors.newSingleThreadExecutor()
@@ -211,6 +213,10 @@ class MainActivity : AppCompatActivity() {
 
     private val pickLut = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) loadExternalLut(uri)
+    }
+
+    private val pickBatch = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) startBatch(uris)
     }
 
     private val pickInputLut = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -347,6 +353,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.openVideo).setOnClickListener { pickVideo.launch(arrayOf("video/*")) }
         exportButton.setOnClickListener { startExport() }
+        exportButton.setOnLongClickListener { launchBatch(); true }
         if (inputs.size == 1 && looks.size == 1) setStatus("No bundled LUTs found. Use the menu to load one.")
         MobileAds.initialize(this)
         findViewById<AdView>(R.id.adView).loadAd(AdRequest.Builder().build())
@@ -484,6 +491,7 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.menu_load_look -> { pickLut.launch(arrayOf("*/*")); true }
+                R.id.menu_batch -> { launchBatch(); true }
                 R.id.menu_categories -> { showCategoryPicker(); true }
                 R.id.menu_carousel -> {
                     carouselLayout = !carouselLayout
@@ -1442,20 +1450,107 @@ class MainActivity : AppCompatActivity() {
 
     // ---- Export ------------------------------------------------------------------------------
 
+    private enum class ExportOutcome { SAVED, UNCHANGED, FAILED, SAVE_FAILED }
+
     private fun startExport() {
         val uri = videoUri ?: return
-        if (diagLook() != null) return
-        resolve { cube, floatCube, label, fileLabel ->
-            if (cube != null && floatCube != null) runExport(uri, label, fileLabel, cube, floatCube)
+        if (diagLook() != null || exporting) return
+        resolve { cube, floatCube, _, fileLabel ->
+            if (cube == null || floatCube == null || exporting) return@resolve
+            beginExport()
+            setStatus(getString(R.string.exporting))
+            runExport(uri, "LUT_${fileLabel}_${System.currentTimeMillis()}.mp4", cube, floatCube, { progress.progress = it }) { outcome ->
+                endExport()
+                when (outcome) {
+                    ExportOutcome.SAVED -> clearStatus()
+                    ExportOutcome.UNCHANGED -> setStatus(getString(R.string.export_unchanged))
+                    ExportOutcome.FAILED -> setStatus(getString(R.string.export_failed))
+                    ExportOutcome.SAVE_FAILED -> setStatus(getString(R.string.export_save_failed))
+                }
+                if (outcome == ExportOutcome.SAVED || outcome == ExportOutcome.UNCHANGED) {
+                    Snackbar.make(snackbarAnchor(), R.string.export_saved, Snackbar.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
-    private fun runExport(uri: Uri, label: String, fileLabel: String, cube: Array<Array<IntArray>>, lut: FloatCube) {
+    // Batch export grades several clips with the current camera profile and layer stack, one after another.
+    private fun batchReady() = !noEffect() && diagLook() == null
+
+    private fun launchBatch() {
+        if (exporting) return
+        if (!batchReady()) {
+            setStatus(getString(R.string.batch_pick_look))
+            return
+        }
+        pickBatch.launch(arrayOf("video/*"))
+    }
+
+    private fun startBatch(uris: List<Uri>) {
+        if (exporting || !batchReady()) return
+        // The stack is baked once, so changing the look while the batch runs doesn't affect it.
+        resolve { cube, floatCube, _, fileLabel ->
+            if (cube == null || floatCube == null || exporting) return@resolve
+            beginExport()
+            val results = ArrayList<ExportOutcome>()
+            fun next() {
+                val i = results.size
+                if (i == uris.size) {
+                    endExport()
+                    finishBatch(results)
+                    return
+                }
+                setStatus(getString(R.string.batch_exporting, i + 1, uris.size))
+                progress.progress = i * 100 / uris.size
+                val uri = uris[i]
+                val source = LutNames.slug(displayName(uri).substringBeforeLast('.'))
+                val name = "LUT_${source}_${fileLabel}_${System.currentTimeMillis()}.mp4"
+                runExport(uri, name, cube, floatCube, { progress.progress = (i * 100 + it) / uris.size }) { outcome ->
+                    results.add(outcome)
+                    next()
+                }
+            }
+            next()
+        }
+    }
+
+    private fun finishBatch(results: List<ExportOutcome>) {
+        val saved = results.count { it == ExportOutcome.SAVED || it == ExportOutcome.UNCHANGED }
+        val failed = results.size - saved
+        val unchanged = results.count { it == ExportOutcome.UNCHANGED }
+        when {
+            failed > 0 -> setStatus(getString(R.string.batch_some_failed, failed, results.size))
+            unchanged > 0 -> setStatus(getString(R.string.batch_unchanged, unchanged))
+            else -> clearStatus()
+        }
+        if (saved > 0) {
+            val msg = resources.getQuantityString(R.plurals.batch_saved, saved, saved)
+            Snackbar.make(snackbarAnchor(), msg, Snackbar.LENGTH_LONG).show()
+        }
+    }
+
+    private fun beginExport() {
+        exporting = true
         exportButton.isEnabled = false
         progress.progress = 0
         progress.visibility = View.VISIBLE
-        setStatus(getString(R.string.exporting))
+    }
 
+    private fun endExport() {
+        exporting = false
+        progress.visibility = View.GONE
+        updateExportEnabled()
+    }
+
+    // Grades one clip and saves it to Movies/LUT under the given name. onDone runs on the main thread.
+    private fun runExport(
+        uri: Uri,
+        name: String,
+        cube: Array<Array<IntArray>>,
+        lut: FloatCube,
+        onProgress: (Int) -> Unit,
+        onDone: (ExportOutcome) -> Unit,
+    ) {
         val out = File(cacheDir, "graded_${System.currentTimeMillis()}.mp4")
         val edited = EditedMediaItem.Builder(MediaItem.fromUri(uri))
             .setEffects(Effects(emptyList(), listOf<Effect>(SingleColorLut.createFromCube(cube))))
@@ -1477,7 +1572,8 @@ class MainActivity : AppCompatActivity() {
             )
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                    finishExport(out, fileLabel, uri, lut)
+                    transformer = null
+                    finishExport(out, name, uri, lut, onDone)
                 }
 
                 override fun onError(
@@ -1487,33 +1583,37 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     out.delete()
                     transformer = null
-                    progress.visibility = View.GONE
-                    updateExportEnabled()
                     Log.w(TAG, "Export failed (${exportException.errorCodeName})", exportException)
-                    setStatus(getString(R.string.export_failed))
+                    onDone(ExportOutcome.FAILED)
                 }
             })
             .build()
         transformer = t
-        t.start(composition, out.absolutePath)
-        pollProgress(t)
+        try {
+            t.start(composition, out.absolutePath)
+        } catch (e: Exception) {
+            transformer = null
+            Log.w(TAG, "Export could not start", e)
+            main.post { onDone(ExportOutcome.FAILED) }
+            return
+        }
+        pollProgress(t, onProgress)
     }
 
-    private fun pollProgress(t: Transformer) {
+    private fun pollProgress(t: Transformer, onProgress: (Int) -> Unit) {
         val holder = ProgressHolder()
         main.postDelayed(object : Runnable {
             override fun run() {
                 if (transformer !== t) return
                 if (t.getProgress(holder) != Transformer.PROGRESS_STATE_NOT_STARTED) {
-                    progress.progress = holder.progress
+                    onProgress(holder.progress)
                 }
                 main.postDelayed(this, 300)
             }
         }, 300)
     }
 
-    private fun finishExport(file: File, fileLabel: String, source: Uri, lut: FloatCube) {
-        transformer = null
+    private fun finishExport(file: File, name: String, source: Uri, lut: FloatCube, onDone: (ExportOutcome) -> Unit) {
         io.execute {
             // The check stays out of sight unless it finds the look missing from the file. The
             // numbers are for debugging, so they only go to the log.
@@ -1525,24 +1625,16 @@ class MainActivity : AppCompatActivity() {
                 Log.w(TAG, "Export check could not run", e)
                 false
             }
-            try {
-                saveToMovies(file, "LUT_${fileLabel}_${System.currentTimeMillis()}.mp4")
-                main.post {
-                    progress.visibility = View.GONE
-                    updateExportEnabled()
-                    if (unchanged) setStatus(getString(R.string.export_unchanged)) else clearStatus()
-                    Snackbar.make(snackbarAnchor(), R.string.export_saved, Snackbar.LENGTH_LONG).show()
-                }
+            val outcome = try {
+                saveToMovies(file, name)
+                if (unchanged) ExportOutcome.UNCHANGED else ExportOutcome.SAVED
             } catch (e: Exception) {
                 Log.w(TAG, "Save failed", e)
-                main.post {
-                    progress.visibility = View.GONE
-                    updateExportEnabled()
-                    setStatus(getString(R.string.export_save_failed))
-                }
+                ExportOutcome.SAVE_FAILED
             } finally {
                 file.delete()
             }
+            main.post { onDone(outcome) }
         }
     }
 
@@ -1630,8 +1722,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateExportEnabled() {
         val ready = videoUri != null && !referenceMode && !noEffect() && diagLook() == null
-        exportButton.visibility = if (ready || transformer != null) View.VISIBLE else View.GONE
-        exportButton.isEnabled = ready && transformer == null
+        exportButton.visibility = if (ready || exporting) View.VISIBLE else View.GONE
+        exportButton.isEnabled = ready && !exporting
     }
 
     // The status line sits over the video and only appears for errors, exports and diagnostics.

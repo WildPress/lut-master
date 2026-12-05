@@ -11,6 +11,9 @@
         android:id="@+id/menu_load_look"
         android:title="@string/load_look_cube" />
     <item
+        android:id="@+id/menu_batch"
+        android:title="@string/batch_export_menu" />
+    <item
         android:id="@+id/menu_categories"
         android:title="@string/categories_menu" />
     <item
