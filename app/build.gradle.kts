@@ -64,5 +64,6 @@ dependencies {
     implementation("androidx.media3:media3-effect:$media3")
     implementation("androidx.media3:media3-common:$media3")
     implementation("androidx.media3:media3-extractor:$media3")
+    implementation("com.google.android.gms:play-services-ads:24.4.0")
     testImplementation("junit:junit:4.13.2")
 }

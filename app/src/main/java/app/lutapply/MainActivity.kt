@@ -54,6 +54,9 @@ import androidx.media3.common.C
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.MobileAds
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
@@ -345,6 +348,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.openVideo).setOnClickListener { pickVideo.launch(arrayOf("video/*")) }
         exportButton.setOnClickListener { startExport() }
         if (inputs.size == 1 && looks.size == 1) setStatus("No bundled LUTs found. Use the menu to load one.")
+        MobileAds.initialize(this)
+        findViewById<AdView>(R.id.adView).loadAd(AdRequest.Builder().build())
+
         tips.show("looks", looksList, R.string.tip_looks, Tips.Place.INSIDE_TOP)
         // Not on recreate(): the intent is still the original share and would reopen that clip.
         if (savedInstanceState == null && openSharedVideo(intent)) return
