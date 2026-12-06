@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -10,7 +12,6 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // The Play Store listing ID. The Kotlin package (namespace) stays app.lutapply; it is internal only.
         applicationId = "co.wildpress.lutmaster"
         minSdk = 26
         targetSdk = 36
@@ -18,9 +19,9 @@ android {
         versionName = "0.33.0"
     }
 
-    // Debug builds use the project's own key when it's present (git-ignored), so builds from Docker
-    // and from Android Studio on any machine sign the same way and install over each other.
     val projectKey = rootProject.file(".signing/debug.keystore")
+    val uploadProps = rootProject.file(".signing/upload.properties")
+
     if (projectKey.exists()) {
         signingConfigs.getByName("debug") {
             storeFile = projectKey
@@ -30,12 +31,23 @@ android {
         }
     }
 
+    if (uploadProps.exists()) {
+        val props = Properties()
+        uploadProps.inputStream().use { stream -> props.load(stream) }
+        signingConfigs.create("upload") {
+            storeFile = rootProject.file(props["storeFile"] as String)
+            storePassword = props["storePassword"] as String
+            keyAlias = props["keyAlias"] as String
+            keyPassword = props["keyPassword"] as String
+        }
+    }
+
     buildTypes {
-        // Release builds are for public sharing: not debuggable, same key as debug so either installs
-        // over the other.
         getByName("release") {
             isMinifyEnabled = false
-            if (projectKey.exists()) signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (uploadProps.exists()) signingConfigs.getByName("upload")
+                            else if (projectKey.exists()) signingConfigs.getByName("debug")
+                            else null
         }
     }
 
